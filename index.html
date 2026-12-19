@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZINO | کوییزینو</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --primary:#6957e8;
+  --primary-dark:#5140cb;
+  --bg:#f5f6fc;
+  --card:#ffffff;
+  --text:#20213a;
+  --muted:#85869b;
+  --border:#ececf4;
+  --green:#19a879;
+  --red:#e45c70;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Vazirmatn',Tahoma,sans-serif;
+}
+button,input {font:inherit}
+button {cursor:pointer;border:0}
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  background:#fff;
+  border-left:1px solid var(--border);
+  padding:28px 18px;
+  position:fixed;
+  right:0;top:0;bottom:0;
+}
+.logo {font-size:27px;font-weight:800;color:var(--primary);margin:0 12px 38px}
+.logo span {color:#25243a}
+.menu-title {color:#aaa;font-size:12px;margin:25px 12px 10px}
+.nav {
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:13px 15px;
+  background:transparent;border-radius:12px;
+  color:#73748b;text-align:right;margin-bottom:6px;
+}
+.nav.active,.nav:hover {background:#f0edff;color:var(--primary)}
+.main {margin-right:245px;width:calc(100% - 245px);padding:30px 38px}
+.topbar {display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar h2 {margin:0;font-size:23px}
+.profile {background:white;padding:9px 16px;border-radius:30px;font-size:13px}
+.welcome {
+  background:linear-gradient(120deg,#6957e8,#8975f5);
+  color:white;padding:30px;border-radius:22px;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:25px;overflow:hidden;
+}
+.welcome h1 {font-size:25px;margin:0 0 8px}
+.welcome p {margin:0;color:#e5e0ff;font-size:14px}
+.welcome-icon {font-size:70px;opacity:.9}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:30px}
+.stat,.panel,.quiz-card {
+  background:var(--card);border:1px solid var(--border);
+  border-radius:17px;padding:20px;
+}
+.stat-label {color:var(--muted);font-size:13px}
+.stat-number {font-size:29px;font-weight:800;margin-top:8px}
+.section-head {display:flex;justify-content:space-between;align-items:center;margin:25px 0 16px}
+.section-head h3 {margin:0;font-size:18px}
+.primary {
+  background:var(--primary);color:white;
+  padding:11px 20px;border-radius:11px;font-weight:600;
+}
+.primary:hover {background:var(--primary-dark)}
+.secondary {background:#f0edff;color:var(--primary);padding:10px 17px;border-radius:10px}
+.quiz-list {display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.quiz-card h3 {margin:0 0 8px}
+.quiz-card p {font-size:13px;color:var(--muted)}
+.quiz-meta {display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.tag {background:#f0edff;color:var(--primary);padding:5px 10px;border-radius:20px;font-size:12px}
+.page {display:none}
+.page.active {display:block}
+.form-panel {max-width:850px}
+.field {margin-bottom:20px}
+.field label {display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.field input {
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:10px;outline:none;background:white;
+}
+.field input:focus {border-color:var(--primary)}
+.question-box {background:white;border:1px solid var(--border);padding:20px;border-radius:15px;margin-bottom:15px}
+.question-box h4 {margin-top:0}
+.options-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option-input {display:flex;gap:8px;align-items:center}
+.option-input input {width:100%;padding:11px;border:1px solid var(--border);border-radius:9px}
+.correct-select {margin-top:15px;padding:10px;border:1px solid var(--border);border-radius:9px}
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.empty {text-align:center;padding:45px 15px;color:var(--muted)}
+.empty div {font-size:45px;margin-bottom:10px}
+.exam-question {font-size:20px;font-weight:700;margin-bottom:22px}
+.answer-option {
+  display:block;width:100%;text-align:right;padding:14px;
+  border:1px solid var(--border);background:white;
+  border-radius:11px;margin:10px 0;
+}
+.answer-option.selected {border:2px solid var(--primary);background:#f5f2ff;color:var(--primary)}
+.exam-footer {display:flex;justify-content:space-between;align-items:center;margin-top:25px}
+.progress {height:7px;background:#eee;border-radius:10px;margin:20px 0;overflow:hidden}
+.progress div {height:100%;background:var(--primary);transition:.3s}
+.result {text-align:center;padding:35px}
+.result-score {font-size:55px;font-weight:800;color:var(--primary)}
+.small {font-size:13px;color:var(--muted)}
+.delete {background:#fff0f2;color:var(--red);padding:8px 12px;border-radius:9px}
+@media(max-width:850px) {
+  .sidebar {width:75px;padding:20px 9px}
+  .logo {font-size:17px;margin:0 0 30px}
+  .nav {justify-content:center;font-size:0;padding:14px 5px}
+  .nav span {font-size:19px}
+  .menu-title {display:none}
+  .main {margin-right:75px;width:calc(100% - 75px);padding:20px 14px}
+  .stats {grid-template-columns:1fr}
+  .quiz-list {grid-template-columns:1fr}
+  .welcome-icon {display:none}
+}
+@media(max-width:500px) {
+  .options-grid {grid-template-columns:1fr}
+  .topbar h2 {font-size:18px}
+  .welcome h1 {font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">QUIZ<span>INO</span></div>
+  <div class="menu-title">منوی اصلی</div>
+  <button class="nav active" onclick="showPage('home',this)"><span>🏠</span> داشبورد</button>
+  <button class="nav" onclick="showPage('create',this)"><span>✏️</span> ساخت آزمون</button>
+  <button class="nav" onclick="showPage('results',this)"><span>📊</span> نتایج</button>
+  <div class="menu-title">درباره</div>
+  <button class="nav" onclick="showAbout()"><span>💡</span> درباره کوییزینو</button>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h2 id="pageTitle">داشبورد</h2>
+    <div class="profile">👤 کاربر کوییزینو</div>
+  </div>
+
+  <section id="home" class="page active">
+    <div class="welcome">
+      <div>
+        <h1>به QUIZINO خوش آمدی! 👋</h1>
+        <p>آزمون بساز، یاد بگیر و پیشرفتت را دنبال کن.</p>
+      </div>
+      <div class="welcome-icon">🎯</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">تعداد آزمون‌ها</div><div class="stat-number" id="quizCount">۰</div></div>
+      <div class="stat"><div class="stat-label">تعداد شرکت در آزمون</div><div class="stat-number" id="attemptCount">۰</div></div>
+      <div class="stat"><div class="stat-label">میانگین نمرات</div><div class="stat-number" id="averageScore">۰٪</div></div>
+    </div>
+    <div class="section-head">
+      <h3>آزمون‌های من</h3>
+      <button class="primary" onclick="goCreate()">+ ساخت آزمون جدید</button>
+    </div>
+    <div id="homeQuizList" class="quiz-list"></div>
+  </section>
+
+  <section id="create" class="page">
+    <div class="panel form-panel">
+      <h3>ساخت آزمون جدید ✨</h3>
+      <p class="small">اطلاعات آزمون را وارد کن و سؤال‌ها را اضافه کن.</p>
+      <div class="field">
+        <label>عنوان آزمون</label>
+        <input id="quizTitle" placeholder="مثلاً آزمون ریاضی فصل اول">
+      </div>
+      <div class="field">
+        <label>توضیحات (اختیاری)</label>
+        <input id="quizDescription" placeholder="توضیح کوتاه درباره آزمون">
+      </div>
+      <div class="field">
+        <label>زمان آزمون (دقیقه)</label>
+        <input id="quizTime" type="number" min="1" value="10">
+      </div>
+      <div class="section-head">
+        <h3>سؤال‌ها</h3>
+        <button class="secondary" onclick="addQuestion()">+ افزودن سؤال</button>
+      </div>
+      <div id="questionsContainer"></div>
+      <div class="actions">
+        <button class="primary" onclick="saveQuiz()">ذخیره آزمون</button>
+        <button class="secondary" onclick="resetForm()">پاک کردن فرم</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="page">
+    <div class="panel">
+      <h3>📊 نتایج آزمون‌ها</h3>
+      <div id="resultsList"></div>
+    </div>
+  </section>
+
+  <section id="exam" class="page">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="examTitle">آزمون</h3>
+        <strong id="timer" style="color:var(--primary)">۱۰:۰۰</strong>
+      </div>
+      <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+      <div class="small" id="questionNumber"></div>
+      <div id="questionArea"></div>
+      <div class="exam-footer">
+        <button class="secondary" onclick="previousQuestion()">قبلی</button>
+        <button class="primary" onclick="nextQuestion()" id="nextButton">بعدی</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultPage" class="page">
+    <div class="panel result">
+      <div style="font-size:45px">🏆</div>
+      <h2>آزمون به پایان رسید!</h2>
+      <div class="result-score" id="finalScore">۰٪</div>
+      <p id="resultMessage"></p>
+      <p id="resultDetails" class="small"></p>
+      <button class="primary" onclick="showPage('home')">بازگشت به داشبورد</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+let quizzes = JSON.parse(localStorage.getItem('quizino_quizzes') || '[]');
+let results = JSON.parse(localStorage.getItem('quizino_results') || '[]');
+let questionCounter = 0;
+let currentQuiz = null;
+let currentIndex = 0;
+let answers = [];
+let timerInterval = null;
+let remainingSeconds = 0;
+
+const fa = n => Number(n).toLocaleString('fa-IR');
+
+function saveData() {
+  localStorage.setItem('quizino_quizzes', JSON.stringify(quizzes));
+  localStorage.setItem('quizino_results', JSON.stringify(results));
+}
+
+function showPage(id, button) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+  if(button) button.classList.add('active');
+  const titles = {home:'داشبورد',create:'ساخت آزمون',results:'نتایج',exam:'شرکت در آزمون',resultPage:'نتیجه آزمون'};
+  document.getElementById('pageTitle').textContent = titles[id] || 'QUIZINO';
+  if(id === 'home') renderHome();
+  if(id === 'results') renderResults();
+}
+
+function goCreate() {
+  showPage('create');
+  resetForm();
+}
+
+function addQuestion() {
+  questionCounter++;
+  const id = questionCounter;
+  const div = document.createElement('div');
+  div.className = 'question-box';
+  div.dataset.id = id;
+  div.innerHTML = `
+    <h4>سؤال ${fa(document.querySelectorAll('.question-box').length + 1)}</h4>
+    <div class="field">
+      <label>متن سؤال</label>
+      <input class="q-text" placeholder="متن سؤال را بنویس...">
+    </div>
+    <div class="options-grid">
+      <div class="option-input"><b>۱</b><input class="q-option" placeholder="گزینه اول"></div>
+      <div class="option-input"><b>۲</b><input class="q-option" placeholder="گزینه دوم"></div>
+      <div class="option-input"><b>۳</b><input class="q-option" placeholder="گزینه سوم"></div>
+      <div class="option-input"><b>۴</b><input class="q-option" placeholder="گزینه چهارم"></div>
+    </div>
+    <div class="correct-select">
+      پاسخ صحیح:
+      <select class="q-correct">
+        <option value="0">گزینه اول</option>
+        <option value="1">گزینه دوم</option>
+        <option value="2">گزینه سوم</option>
+        <option value="3">گزینه چهارم</option>
+      </select>
+    </div>
+    <button class="delete" style="margin-top:12px" onclick="this.parentElement.remove();renumberQuestions()">حذف سؤال</button>
+  `;
+  document.getElementById('questionsContainer').appendChild(div);
+}
+
+function renumberQuestions() {
+  document.querySelectorAll('.question-box').forEach((box,i) => {
+    box.querySelector('h4').textContent = 'سؤال ' + fa(i+1);
+  });
+}
+
+function resetForm() {
+  document.getElementById('quizTitle').value = '';
+  document.getElementById('quizDescription').value = '';
+  document.getElementById('quizTime').value = 10;
+  document.getElementById('questionsContainer').innerHTML = '';
+  questionCounter = 0;
+  addQuestion();
+}
+
+function saveQuiz() {
+  const title = document.getElementById('quizTitle').value.trim();
+  const description = document.getElementById('quizDescription').value.trim();
+  const time = Number(document.getElementById('quizTime').value);
+  const boxes = [...document.querySelectorAll('.question-box')];
+
+  if(!title) return alert('عنوان آزمون را وارد کن.');
+  if(!Number.isFinite(time) || time < 1) return alert('زمان آزمون باید حداقل یک دقیقه باشد.');
+  if(boxes.length === 0) return alert('حداقل یک سؤال لازم است.');
+
+  const questions = [];
+  for(const box of boxes) {
+    const text = box.querySelector('.q-text').value.trim();
+    const options = [...box.querySelectorAll('.q-option')].map(x => x.value.trim());
+    const correct = Number(box.querySelector('.q-correct').value);
+    if(!text || options.some(x => !x)) return alert('متن سؤال و هر چهار گزینه را کامل کن.');
+    questions.push({text, options, correct});
+  }
+
+  quizzes.push({
+    id:Date.now(),
+    title,description,time,questions
+  });
+  saveData();
+  alert('آزمون با موفقیت ذخیره شد! 🎉');
+  resetForm();
+  showPage('home');
+}
+
+function renderHome() {
+  document.getElementById('quizCount').textContent = fa(quizzes.length);
+  document.getElementById('attemptCount').textContent = fa(results.length);
+  const average = results.length ? Math.round(results.reduce((a,b)=>a+b.score,0)/results.length) : 0;
+  document.getElementById('averageScore').textContent = fa(average)+'٪';
+  const list = document.getElementById('homeQuizList');
+
+  if(!quizzes.length) {
+    list.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>📝</div>هنوز آزمونی نساختی!<br>اولین آزمون خودت را بساز.</div>';
+    return;
+  }
+
+  list.innerHTML = quizzes.map(q => `
+    <div class="quiz-card">
+      <h3>${escapeHTML(q.title)}</h3>
+      <p>${escapeHTML(q.description || 'بدون توضیحات')}</p>
+      <div class="quiz-meta">
+        <span class="tag">${fa(q.questions.length)} سؤال</span>
+        <button class="primary" onclick="startQuiz(${q.id})">شروع آزمون</button>
+      </div>
+      <div style="margin-top:12px;text-align:left">
+        <button class="delete" onclick="deleteQuiz(${q.id})">حذف آزمون</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function deleteQuiz(id) {
+  if(!confirm('از حذف این آزمون مطمئنی؟')) return;
+  quizzes = quizzes.filter(q => q.id !== id);
+  saveData();
+  renderHome();
+}
+
+function startQuiz(id) {
+  currentQuiz = quizzes.find(q => q.id === id);
+  if(!currentQuiz) return;
+  currentIndex = 0;
+  answers = Array(currentQuiz.questions.length).fill(null);
+  remainingSeconds = currentQuiz.time * 60;
+  showPage('exam');
+  document.getElementById('examTitle').textContent = currentQuiz.title;
+  renderQuestion();
+  updateTimer();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+    updateTimer();
+    if(remainingSeconds <= 0) finishQuiz();
+  },1000);
+}
+
+function updateTimer() {
+  const min = Math.floor(remainingSeconds/60);
+  const sec = remainingSeconds%60;
+  document.getElementById('timer').textContent =
+    fa(min).padStart(2,'۰')+':'+fa(sec).padStart(2,'۰');
+}
+
+function renderQuestion() {
+  const q = currentQuiz.questions[currentIndex];
+  document.getElementById('questionNumber').textContent =
+    `سؤال ${fa(currentIndex+1)} از ${fa(currentQuiz.questions.length)}`;
+  document.getElementById('progressBar').style.width =
+    ((currentIndex+1)/currentQuiz.questions.length*100)+'%';
+  document.getElementById('questionArea').innerHTML = `
+    <div class="exam-question">${escapeHTML(q.text)}</div>
+    ${q.options.map((op,i)=>`
+      <button class="answer-option ${answers[currentIndex]===i?'selected':''}"
+      onclick="selectAnswer(${i})">${fa(i+1)}. ${escapeHTML(op)}</button>
+    `).join('')}
+  `;
+  document.getElementById('nextButton').textContent =
+    currentIndex === currentQuiz.questions.length-1 ? 'پایان آزمون' : 'بعدی';
+}
+
+function selectAnswer(i) {
+  answers[currentIndex] = i;
+  renderQuestion();
+}
+
+function previousQuestion() {
+  if(currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if(currentIndex < currentQuiz.questions.length-1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    if(confirm('آزمون را به پایان برسانیم؟')) finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  if(!currentQuiz) return;
+  clearInterval(timerInterval);
+  const correct = currentQuiz.questions.filter((q,i)=>answers[i]===q.correct).length;
+  const total = currentQuiz.questions.length;
+  const score = Math.round(correct/total*100);
+
+  results.push({
+    id:Date.now(),
+    quizTitle:currentQuiz.title,
+    correct,total,score
+  });
+  saveData();
+
+  document.getElementById('finalScore').textContent = fa(score)+'٪';
+  document.getElementById('resultMessage').textContent =
+    score >= 80 ? 'عالی بود! عملکرد فوق‌العاده‌ای داشتی 🌟' :
+    score >= 50 ? 'خوب بود! با کمی تمرین بهتر هم می‌شوی.' :
+    'به تمرین ادامه بده؛ دفعه بعد بهتر می‌شود!';
+  document.getElementById('resultDetails').textContent =
+    `${fa(correct)} پاسخ صحیح از ${fa(total)} سؤال`;
+  currentQuiz = null;
+  showPage('resultPage');
+}
+
+function renderResults() {
+  const list = document.getElementById('resultsList');
+  if(!results.length) {
+    list.innerHTML = '<div class="empty"><div>📊</div>هنوز نتیجه‌ای ثبت نشده است.</div>';
+    return;
+  }
+  list.innerHTML = [...results].reverse().map(r => `
+    <div class="quiz-meta" style="padding:15px 5px;border-bottom:1px solid var(--border)">
+      <div>
+        <b>${escapeHTML(r.quizTitle)}</b>
+        <div class="small">${fa(r.correct)} پاسخ صحیح از ${fa(r.total)}</div>
+      </div>
+      <span class="tag">${fa(r.score)}٪</span>
+    </div>
+  `).join('');
+}
+
+function showAbout() {
+  alert('QUIZINO یک پلتفرم ساخت و اجرای آزمون است. نسخه فعلی اطلاعات را روی همین دستگاه ذخیره می‌کند.');
+}
+
+resetForm();
+renderHome();
+</script>
+</body>
+</html>
